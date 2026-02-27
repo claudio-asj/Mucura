@@ -1,0 +1,5 @@
+{
+  "name": "Mucura",
+  "description": "App de competições fitness entre amigos, alternativo ao GymRats.",
+  "requestFramePermissions": ["camera"]
+}
