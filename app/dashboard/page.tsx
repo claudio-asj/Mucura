@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Plus, Trophy, LogOut, Loader2 } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/protected-route';
+import DailyPose from '@/components/daily-pose';
 import { useAuth } from '@/hooks/use-auth';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -79,7 +80,14 @@ export default function DashboardPage() {
             <Link href="/profile">
               <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold overflow-hidden">
                 {user?.photoURL ? (
-                  <img src={user.photoURL} alt="Avatar" className="w-full h-full object-cover" />
+                  <Image 
+                    src={user.photoURL} 
+                    alt="Avatar" 
+                    width={32} 
+                    height={32} 
+                    className="w-full h-full object-cover" 
+                    referrerPolicy="no-referrer"
+                  />
                 ) : (
                   user?.displayName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase() || 'U'
                 )}
@@ -88,8 +96,12 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 max-w-4xl mx-auto w-full space-y-6">
-          <div className="flex justify-between items-center mt-4">
+        <main className="flex-1 p-4 max-w-4xl mx-auto w-full space-y-8">
+          <div className="mt-4">
+            <DailyPose />
+          </div>
+
+          <div className="flex justify-between items-center">
             <h1 className="text-2xl font-bold">Minhas Competições</h1>
             <Link href="/competitions/create">
               <Button size="sm" className="gap-2">

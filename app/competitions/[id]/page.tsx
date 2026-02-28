@@ -2,6 +2,7 @@
 
 import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -17,9 +18,11 @@ import {
   Plus, 
   Share2, 
   Calendar,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Sparkles
 } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/protected-route';
+import DailyPose from '@/components/daily-pose';
 import { useAuth } from '@/hooks/use-auth';
 import { 
   doc, 
@@ -279,14 +282,16 @@ export default function CompetitionDetailsPage({ params }: { params: Promise<{ i
 
             <TabsContent value="feed" className="space-y-6">
               {!isFinished && (
-                <Card className="border-primary/20 bg-primary/5 shadow-sm">
-                  <form onSubmit={handlePostEvidence}>
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-sm font-bold flex items-center gap-2">
-                        <Plus className="h-4 w-4 text-primary" />
-                        Postar Evidência
-                      </CardTitle>
-                    </CardHeader>
+                <div className="space-y-4">
+                  <DailyPose />
+                  <Card className="border-primary/20 bg-primary/5 shadow-sm">
+                    <form onSubmit={handlePostEvidence}>
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm font-bold flex items-center gap-2">
+                          <Plus className="h-4 w-4 text-primary" />
+                          Postar Evidência
+                        </CardTitle>
+                      </CardHeader>
                     <CardContent className="space-y-3">
                       <div className="grid gap-2">
                         <Label htmlFor="imageUrl" className="text-xs">URL da Foto (Mock)</Label>
@@ -319,6 +324,7 @@ export default function CompetitionDetailsPage({ params }: { params: Promise<{ i
                     </CardFooter>
                   </form>
                 </Card>
+              </div>
               )}
 
               <div className="space-y-4">
@@ -332,9 +338,15 @@ export default function CompetitionDetailsPage({ params }: { params: Promise<{ i
                   posts.map((post) => (
                     <Card key={post.id} className="overflow-hidden border-border/50 shadow-sm">
                       <div className="p-3 flex items-center gap-3 border-b border-border/40">
-                        <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold overflow-hidden text-xs">
+                        <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold overflow-hidden text-xs relative">
                           {post.userAvatar ? (
-                            <img src={post.userAvatar} alt={post.userName} className="w-full h-full object-cover" />
+                            <Image 
+                              src={post.userAvatar} 
+                              alt={post.userName} 
+                              fill
+                              className="object-cover" 
+                              referrerPolicy="no-referrer"
+                            />
                           ) : (
                             post.userName.charAt(0).toUpperCase()
                           )}
@@ -347,7 +359,12 @@ export default function CompetitionDetailsPage({ params }: { params: Promise<{ i
                         </div>
                       </div>
                       <div className="relative aspect-square bg-muted">
-                        <img src={post.imageUrl} alt="Evidência" className="w-full h-full object-cover" />
+                        <img 
+                          src={post.imageUrl} 
+                          alt="Evidência" 
+                          className="w-full h-full object-cover" 
+                          referrerPolicy="no-referrer"
+                        />
                       </div>
                       <div className="p-4">
                         <p className="text-sm">{post.caption}</p>
@@ -376,9 +393,15 @@ export default function CompetitionDetailsPage({ params }: { params: Promise<{ i
                         <div className="w-6 text-center font-bold text-muted-foreground">
                           {index + 1}º
                         </div>
-                        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold overflow-hidden">
+                        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold overflow-hidden relative">
                           {p.avatar ? (
-                            <img src={p.avatar} alt={p.name} className="w-full h-full object-cover" />
+                            <Image 
+                              src={p.avatar} 
+                              alt={p.name} 
+                              fill
+                              className="object-cover" 
+                              referrerPolicy="no-referrer"
+                            />
                           ) : (
                             p.name.charAt(0).toUpperCase()
                           )}
