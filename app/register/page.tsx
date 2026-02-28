@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dumbbell, AlertCircle } from 'lucide-react';
+import { Dumbbell, AlertCircle, Loader2 } from 'lucide-react';
 import { auth, db } from '@/lib/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
@@ -84,7 +85,7 @@ export default function RegisterPage() {
   if (loading || user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <Dumbbell className="text-primary h-12 w-12 animate-spin-slow" />
+        <Loader2 className="text-primary h-12 w-12 animate-spin" />
       </div>
     );
   }
@@ -94,8 +95,8 @@ export default function RegisterPage() {
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center text-center">
           <Link href="/" className="flex items-center gap-2 mb-8">
-            <Dumbbell className="text-primary h-8 w-8" />
-            <span className="font-bold text-2xl tracking-tight">Mucura</span>
+            <Image src="/icon.png" alt="Mucura Logo" width={48} height={48} className="rounded-full" />
+            <span className="font-bold text-3xl tracking-tight">Mucura</span>
           </Link>
         </div>
 

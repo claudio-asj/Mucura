@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dumbbell, Plus, Trophy, LogOut, Loader2 } from 'lucide-react';
+import { Plus, Trophy, LogOut, Loader2 } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/protected-route';
 import { useAuth } from '@/hooks/use-auth';
 import { collection, query, where, getDocs } from 'firebase/firestore';
@@ -68,7 +69,7 @@ export default function DashboardPage() {
       <div className="min-h-screen bg-background text-foreground flex flex-col">
         <header className="p-4 flex justify-between items-center border-b border-border/40 sticky top-0 bg-background/95 backdrop-blur z-10">
           <div className="flex items-center gap-2">
-            <Dumbbell className="text-primary h-6 w-6" />
+            <Image src="/icon.png" alt="Mucura Logo" width={28} height={28} className="rounded-full" />
             <span className="font-bold text-xl tracking-tight">Mucura</span>
           </div>
           <div className="flex items-center gap-4">
