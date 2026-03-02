@@ -66,7 +66,7 @@ export async function GET(request: Request) {
     let imageBase64 = '';
     
     for (const part of imageResponse.candidates?.[0]?.content?.parts || []) {
-      if (part.inlineData) {
+      if (part.inlineData && part.inlineData.data) {
         imageBase64 = part.inlineData.data;
         break;
       }

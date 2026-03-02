@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Regras para a coleção de usuários
+    match /users/{userId} {
+      // Qualquer um pode ler dados básicos de usuário (necessário para ver participantes)
+      allow read: if request.auth != null;
+      // Apenas o próprio usuário pode criar ou editar seu perfil
+      allow create, update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    // Regras para a coleção de competições
+    match /competitions/{competitionId} {
+      // Qualquer usuário autenticado pode ler os dados de uma competição
+      allow read: if request.auth != null;
+      // Qualquer usuário autenticado pode criar uma competição
+      allow create: if request.auth != null;
+      // Apenas participantes ou o criador podem atualizar a competição (ex: adicionar participantes)
+      allow update: if request.auth != null && (
+        request.auth.uid == resource.data.createdBy || 
+        request.auth.uid in resource.data.participants ||
+        // Permite entrar na competição se não estiver na lista ainda
+        request.auth.uid in request.resource.data.participants
+      );
+      // Apenas o criador pode deletar
+      allow delete: if request.auth != null && request.auth.uid == resource.data.createdBy;
+
+      // Regras para a subcoleção de posts dentro de uma competição
+      match /posts/{postId} {
+        // Qualquer participante da competição pode ler os posts
+        allow read: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/competitions/$(competitionId)).data.participants;
+        // Qualquer participante da competição pode criar um post
+        allow create: if request.auth != null && request.auth.uid in get(/databases/$(database)/documents/competitions/$(competitionId)).data.participants;
+        // Apenas o autor do post pode editar ou deletar
+        allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      }
+    }
+
+    // Regras para a coleção de poses diárias
+    match /daily_poses/{dateId} {
+      // Qualquer usuário autenticado pode ler a pose do dia
+      allow read: if request.auth != null;
+      // Apenas o backend (Admin SDK / Cloud Function) deve criar ou atualizar poses
+      // Como o CRON usa o SDK cliente com a API Key no momento, precisamos permitir a escrita
+      // Em um ambiente de produção real, isso deveria ser restrito apenas ao Admin SDK
+      allow create, update: if true; // Altere para 'if false' se usar Admin SDK no backend
+      allow delete: if false;
+    }
+  }
+}

@@ -1,25 +1,21 @@
 'use client';
 
-import { useEffect, useState, use } from 'react';
+import { useEffect, useState, use, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { 
   Trophy, 
   Camera, 
   Users, 
   ArrowLeft, 
   Loader2, 
-  Plus, 
   Share2, 
   Calendar,
-  Image as ImageIcon,
-  Sparkles
+  Image as ImageIcon
 } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/protected-route';
 import DailyPose from '@/components/daily-pose';
@@ -29,9 +25,6 @@ import {
   getDoc, 
   collection, 
   query, 
-  getDocs, 
-  addDoc, 
-  serverTimestamp,
   orderBy,
   onSnapshot,
   updateDoc,
@@ -77,12 +70,7 @@ export default function CompetitionDetailsPage({ params }: { params: Promise<{ i
   const [participants, setParticipants] = useState<Participant[]>([]);
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isPosting, setIsPosting] = useState(false);
   const [isJoining, setIsJoining] = useState(false);
-  
-  // Form state for new post
-  const [caption, setCaption] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
 
   useEffect(() => {
     if (!id || !user) return;
@@ -161,29 +149,6 @@ export default function CompetitionDetailsPage({ params }: { params: Promise<{ i
       console.error("Error joining:", error);
     } finally {
       setIsJoining(false);
-    }
-  };
-
-  const handlePostEvidence = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !caption || !imageUrl) return;
-
-    setIsPosting(true);
-    try {
-      await addDoc(collection(db, `competitions/${id}/posts`), {
-        userId: user.uid,
-        userName: user.displayName || 'Usuário',
-        userAvatar: user.photoURL || '',
-        imageUrl,
-        caption,
-        createdAt: serverTimestamp()
-      });
-      setCaption('');
-      setImageUrl('');
-    } catch (error) {
-      console.error("Error posting evidence:", error);
-    } finally {
-      setIsPosting(false);
     }
   };
 
@@ -284,47 +249,17 @@ export default function CompetitionDetailsPage({ params }: { params: Promise<{ i
               {!isFinished && (
                 <div className="space-y-4">
                   <DailyPose />
-                  <Card className="border-primary/20 bg-primary/5 shadow-sm">
-                    <form onSubmit={handlePostEvidence}>
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-sm font-bold flex items-center gap-2">
-                          <Plus className="h-4 w-4 text-primary" />
-                          Postar Evidência
-                        </CardTitle>
-                      </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="grid gap-2">
-                        <Label htmlFor="imageUrl" className="text-xs">URL da Foto (Mock)</Label>
-                        <Input 
-                          id="imageUrl" 
-                          placeholder="https://exemplo.com/foto.jpg" 
-                          value={imageUrl}
-                          onChange={(e) => setImageUrl(e.target.value)}
-                          className="bg-background"
-                          required
-                        />
-                      </div>
-                      <div className="grid gap-2">
-                        <Label htmlFor="caption" className="text-xs">Legenda</Label>
-                        <Input 
-                          id="caption" 
-                          placeholder="O que você treinou hoje?" 
-                          value={caption}
-                          onChange={(e) => setCaption(e.target.value)}
-                          className="bg-background"
-                          required
-                        />
-                      </div>
+                  <Card className="border-primary/20 bg-primary/5 shadow-sm border-dashed">
+                    <CardContent className="py-6 text-center">
+                      <p className="text-sm text-muted-foreground mb-2">
+                        Use o botão <strong className="text-primary">+</strong> no canto inferior direito para postar seu treino.
+                      </p>
+                      <p className="text-xs text-muted-foreground/70">
+                        Sua foto será enviada automaticamente para todas as suas competições ativas!
+                      </p>
                     </CardContent>
-                    <CardFooter>
-                      <Button type="submit" className="w-full" disabled={isPosting || !imageUrl}>
-                        {isPosting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Camera className="h-4 w-4 mr-2" />}
-                        Postar Treino
-                      </Button>
-                    </CardFooter>
-                  </form>
-                </Card>
-              </div>
+                  </Card>
+                </div>
               )}
 
               <div className="space-y-4">
@@ -359,10 +294,11 @@ export default function CompetitionDetailsPage({ params }: { params: Promise<{ i
                         </div>
                       </div>
                       <div className="relative aspect-square bg-muted">
-                        <img 
+                        <Image 
                           src={post.imageUrl} 
                           alt="Evidência" 
-                          className="w-full h-full object-cover" 
+                          fill
+                          className="object-cover" 
                           referrerPolicy="no-referrer"
                         />
                       </div>

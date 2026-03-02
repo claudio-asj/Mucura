@@ -2,6 +2,8 @@ import type {Metadata} from 'next';
 import './globals.css'; // Global styles
 import { ThemeProvider } from '@/components/theme-provider';
 import { AuthProvider } from '@/hooks/use-auth';
+import GlobalAddWorkout from '@/components/global-add-workout';
+import { Toaster } from 'sonner';
 
 export const metadata: Metadata = {
   title: {
@@ -53,6 +55,8 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
         >
           <AuthProvider>
             {children}
+            <GlobalAddWorkout />
+            <Toaster position="top-center" richColors />
           </AuthProvider>
         </ThemeProvider>
       </body>
